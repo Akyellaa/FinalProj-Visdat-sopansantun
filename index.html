@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Kunjungan Wisatawan Mancanegara ke Indonesia 2020–2026</title>
+  <meta name="description" content="Dashboard interaktif jumlah kunjungan wisatawan mancanegara ke Indonesia 2020–2026 berdasarkan data BPS.">
+  <meta name="theme-color" content="#f5f5f7">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar" id="top">
+    <div class="navbar__inner">
+      <a class="navbar__brand" href="#top">Wisman Indonesia</a>
+      <nav class="navbar__links" aria-label="Navigasi section">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#tren">Tren</a>
+        <a href="#negara">Negara Asal</a>
+        <a href="#kawasan">Kawasan</a>
+        <a href="#kuartal">Kuartal</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <p class="hero__eyebrow">Visualisasi Data &middot; Tugas Besar</p>
+      <h1 class="hero__title">Kunjungan Wisatawan Mancanegara ke Indonesia <span class="nowrap">2020–2026</span></h1>
+      <p class="hero__subtitle">Melihat bagaimana pariwisata Indonesia pulih dari pandemi, dari negara asal hingga musim kunjungan.</p>
+      <p class="hero__source">Sumber: Badan Pusat Statistik (BPS), Jumlah Kunjungan Wisatawan Mancanegara per Bulan Menurut Kebangsaan.</p>
+    </div>
+  </section>
+
+  <!-- Filter bar -->
+  <div class="filterbar" id="filterbar">
+    <div class="container filterbar__inner">
+      <label class="field">
+        <span class="field__label">Tahun</span>
+        <span class="select">
+          <select id="filter-tahun" aria-label="Pilih tahun" disabled></select>
+        </span>
+      </label>
+
+      <div class="field field--grow">
+        <span class="field__label" id="label-kawasan">Kawasan</span>
+        <div class="segmented" id="filter-kawasan" role="radiogroup" aria-labelledby="label-kawasan"></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Loading & error state -->
+    <div class="state" id="state-loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Memuat data kunjungan&hellip;</span>
+    </div>
+
+    <div class="state state--error" id="state-error" role="alert" hidden>
+      <svg class="state__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 7v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="12" cy="16.5" r="1.1" fill="currentColor"/>
+      </svg>
+      <h2 class="state__title">Data gagal dimuat</h2>
+      <p class="state__text" id="state-error-text"></p>
+    </div>
+
+    <div id="dashboard" hidden>
+      <!-- KPI -->
+      <section class="section reveal" id="ringkasan">
+        <div class="container">
+          <div class="section__head">
+            <h2 class="section__title">Ringkasan</h2>
+            <p class="section__desc" id="desc-kpi">Angka utama untuk tahun dan kawasan yang dipilih.</p>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi">
+              <p class="kpi__label">Total Kunjungan Wisman</p>
+              <p class="kpi__value" id="kpi-total">–</p>
+              <p class="kpi__sub" id="kpi-total-sub"></p>
+              <p class="kpi__change" id="kpi-total-change" hidden></p>
+            </article>
+            <article class="card kpi">
+              <p class="kpi__label">Negara Penyumbang Terbesar</p>
+              <p class="kpi__value" id="kpi-country">–</p>
+              <p class="kpi__sub" id="kpi-country-sub"></p>
+            </article>
+            <article class="card kpi">
+              <p class="kpi__label">Bulan Paling Ramai</p>
+              <p class="kpi__value" id="kpi-month">–</p>
+              <p class="kpi__sub" id="kpi-month-sub"></p>
+            </article>
+            <article class="card kpi">
+              <p class="kpi__label">Rata-rata Kunjungan per Bulan</p>
+              <p class="kpi__value" id="kpi-avg">–</p>
+              <p class="kpi__sub" id="kpi-avg-sub"></p>
+              <p class="kpi__change" id="kpi-avg-change" hidden></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Line chart -->
+      <section class="section reveal" id="tren">
+        <div class="container">
+          <div class="card chart-card">
+            <div class="chart-card__head">
+              <div>
+                <h2 class="section__title">Tren Kunjungan Bulanan</h2>
+                <p class="section__desc" id="desc-tren"></p>
+              </div>
+              <div class="compare" aria-labelledby="label-compare">
+                <span class="compare__label" id="label-compare">Bandingkan dengan</span>
+                <div class="chips" id="compare-chips"></div>
+              </div>
+            </div>
+            <div class="chart-box chart-box--line">
+              <canvas id="chart-line" role="img" aria-label="Grafik garis tren kunjungan bulanan"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top 10 + doughnut -->
+      <section class="section reveal" id="negara">
+        <div class="container pair">
+          <div class="card chart-card">
+            <h2 class="section__title">Top 10 Negara Asal</h2>
+            <p class="section__desc" id="desc-top"></p>
+            <div class="chart-box chart-box--bar">
+              <canvas id="chart-top" role="img" aria-label="Grafik batang sepuluh negara asal terbesar"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card" id="kawasan">
+            <h2 class="section__title" id="title-doughnut">Proporsi per Kawasan</h2>
+            <p class="section__desc" id="desc-doughnut"></p>
+            <div class="doughnut">
+              <div class="chart-box chart-box--doughnut">
+                <canvas id="chart-doughnut" role="img" aria-label="Grafik donat proporsi kunjungan"></canvas>
+              </div>
+              <ul class="legend" id="legend-doughnut"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quarter chart -->
+      <section class="section reveal" id="kuartal">
+        <div class="container">
+          <div class="card chart-card">
+            <h2 class="section__title">Perbandingan Kuartal antar Tahun</h2>
+            <p class="section__desc" id="desc-kuartal"></p>
+            <div class="chart-box chart-box--quarter">
+              <canvas id="chart-quarter" role="img" aria-label="Grafik batang kelompok kunjungan per kuartal tiap tahun"></canvas>
+            </div>
+            <p class="chart-note" id="note-kuartal"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <dl class="footer__notes">
+        <div>
+          <dt>Sumber data</dt>
+          <dd>Badan Pusat Statistik (BPS), “Jumlah Kunjungan Wisatawan Mancanegara per Bulan Menurut Kebangsaan”, 2020–2026.</dd>
+        </div>
+        <div>
+          <dt>Paspor Indonesia</dt>
+          <dd id="note-indonesia">Data BPS juga mencatat pemegang paspor Indonesia yang tinggal di luar negeri. Secara bawaan, baris ini tidak diikutkan dalam perhitungan agar angka mencerminkan wisatawan asing.</dd>
+        </div>
+        <div>
+          <dt>Data 2026</dt>
+          <dd>Data tahun 2026 baru tersedia sampai Oktober. Perbandingan antar tahun untuk 2026 memakai periode Januari–Oktober.</dd>
+        </div>
+      </dl>
+      <p class="footer__credit">Kelompok Sopan Santun &middot; Tugas Besar Visualisasi Data</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
